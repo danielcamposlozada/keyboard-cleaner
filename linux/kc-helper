@@ -1,0 +1,189 @@
+#!/usr/bin/python3 -I
+"""Keyboard Cleaner helper (runs as root through pkexec).
+
+Grabs input devices with EVIOCGRAB so their events reach nobody else (not X,
+not the desktop, not VT switching). Releases them on Control + U, when the
+timeout expires, when the app sends "desbloquear" on stdin, or when stdin
+closes (the app quit or crashed). The timeout is enforced here, so input can
+never stay locked longer than it says.
+
+Usage: kc-helper bloquear --segundos N [--puntero] [--sin-multimedia]
+Prints: "bloqueado <n>" once locked, then "desbloqueado <motivo>".
+"""
+import fcntl
+import os
+import select
+import signal
+import struct
+import sys
+import time
+
+EV_KEY = 1
+EVIOCGRAB = 0x40044590                     # _IOW('E', 0x90, int)
+KEY_BYTES = 96                             # (KEY_MAX + 1) / 8
+EVIOCGKEY = (2 << 30) | (KEY_BYTES << 16) | (0x45 << 8) | 0x18
+KEY_LEFTCTRL, KEY_RIGHTCTRL, KEY_U, KEY_A = 29, 97, 22, 30
+BTN_LEFT, BTN_TOUCH = 0x110, 0x14A
+EVENT = struct.Struct("llHHi")
+SYS = "/sys/class/input"
+MIN_S, MAX_S = 5, 600
+
+
+def say(msg):
+    sys.stdout.write(msg + "\n")
+    sys.stdout.flush()
+
+
+def bitmap(path):
+    try:
+        words = open(path).read().split()
+    except OSError:
+        return 0
+    return int("".join(w.zfill(16) for w in words) or "0", 16)
+
+
+def wanted(node, pointer, media):
+    caps = f"{SYS}/{node}/device/capabilities/"
+    if not bitmap(caps + "ev") & (1 << EV_KEY):
+        return False
+    keys = bitmap(caps + "key")
+    is_kbd = bool(keys & ((1 << 256) - 2))            # any of KEY_ESC..0xff
+    is_ptr = bool(bitmap(caps + "rel") & 1 or bitmap(caps + "abs") & 1
+                  or keys & (1 << BTN_LEFT) or keys & (1 << BTN_TOUCH))
+    if is_kbd and not media and not keys & (1 << KEY_A):
+        return False          # volume/brightness/power-only device: leave it
+    return is_kbd or (pointer and is_ptr)
+
+
+def scan(pointer, media):
+    try:
+        nodes = sorted(n for n in os.listdir(SYS) if n.startswith("event"))
+    except OSError:
+        return []
+    return [n for n in nodes if wanted(n, pointer, media)]
+
+
+def keys_down(fd):
+    buf = bytearray(KEY_BYTES)
+    try:
+        fcntl.ioctl(fd, EVIOCGKEY, buf)
+    except OSError:
+        return False
+    return any(buf)
+
+
+def main():
+    args = sys.argv[1:]
+    if not args or args[0] != "bloquear":
+        say("uso: kc-helper bloquear --segundos N [--puntero] [--sin-multimedia]")
+        return 2
+    secs = 120
+    if "--segundos" in args:
+        try:
+            secs = int(args[args.index("--segundos") + 1])
+        except (IndexError, ValueError):
+            pass
+    secs = max(MIN_S, min(MAX_S, secs))
+    pointer = "--puntero" in args
+    media = "--sin-multimedia" not in args
+
+    def stop(*_):
+        raise SystemExit(0)
+
+    for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+        signal.signal(sig, stop)
+
+    devs = {}                                  # grabbed: fd -> node
+
+    def open_node(node):
+        try:
+            return os.open(f"/dev/input/{node}", os.O_RDONLY | os.O_NONBLOCK)
+        except OSError:
+            return None
+
+    fds = {}
+    for node in scan(pointer, media):
+        fd = open_node(node)
+        if fd is not None:
+            fds[fd] = node
+    # Wait (max 3 s) until no key is held, so nothing stays "stuck" in X.
+    t0 = time.monotonic()
+    while time.monotonic() - t0 < 3 and any(keys_down(fd) for fd in fds):
+        time.sleep(0.05)
+
+    def grab(fd, node):
+        try:
+            fcntl.ioctl(fd, EVIOCGRAB, 1)
+            devs[fd] = node
+        except OSError:
+            os.close(fd)
+
+    for fd, node in fds.items():
+        grab(fd, node)
+
+    reason = "tiempo"
+    try:
+        if not devs:
+            reason = "sin-dispositivos"
+            return 1
+        deadline = time.monotonic() + secs
+        say(f"bloqueado {len(devs)} {secs}")
+        ctrl = set()
+        stdin = sys.stdin.fileno()
+        next_scan = time.monotonic() + 1
+        while True:
+            now = time.monotonic()
+            if now >= deadline:
+                reason = "tiempo"
+                break
+            if now >= next_scan:                 # grab hot-plugged devices
+                next_scan = now + 1
+                known = set(devs.values())
+                for node in scan(pointer, media):
+                    if node not in known:
+                        fd = open_node(node)
+                        if fd is not None:
+                            grab(fd, node)
+            ready, _, _ = select.select(list(devs) + [stdin], [], [],
+                                        min(1.0, max(0.0, deadline - now)))
+            if stdin in ready:
+                line = sys.stdin.readline()
+                if not line or line.strip() == "desbloquear":
+                    reason = "app" if line else "app-cerrada"
+                    break
+            hit = False
+            for fd in ready:
+                if fd == stdin:
+                    continue
+                try:
+                    data = os.read(fd, EVENT.size * 64)
+                except BlockingIOError:
+                    continue
+                except OSError:                       # unplugged
+                    os.close(fd)
+                    devs.pop(fd, None)
+                    continue
+                for off in range(0, len(data) - EVENT.size + 1, EVENT.size):
+                    _, _, typ, code, val = EVENT.unpack_from(data, off)
+                    if typ != EV_KEY:
+                        continue
+                    if code in (KEY_LEFTCTRL, KEY_RIGHTCTRL):
+                        (ctrl.add if val else ctrl.discard)(code)
+                    elif code == KEY_U and val == 1 and ctrl:
+                        hit = True
+            if hit:
+                reason = "atajo"
+                break
+    finally:
+        for fd in list(devs):
+            try:
+                fcntl.ioctl(fd, EVIOCGRAB, 0)
+            except OSError:
+                pass
+            os.close(fd)
+        say(f"desbloqueado {reason}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
