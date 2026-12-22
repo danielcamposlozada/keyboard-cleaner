@@ -1,6 +1,6 @@
 # Keyboard Cleaner
 
-App de barra de menús para macOS que bloquea el teclado (y, si quieres, el
+App de barra de menús para macOS (y ahora también para Linux) que bloquea el teclado (y, si quieres, el
 trackpad) para que puedas limpiarlo sin escribir nada por accidente.
 
 Fork de [kfv/keylock](https://github.com/kfv/keylock) (MIT): conserva su
@@ -51,6 +51,44 @@ firma ad-hoc; en ese caso puede que tengas que volver a dar el permiso después
 de cada compilación. Puedes forzar una identidad con `SIGN_IDENTITY=...`.
 
 `make release` genera el zip público: binario universal y firma ad-hoc.
+
+## Linux
+
+Versión nativa para Linux (probada en Linux Mint 22 con Cinnamon), en la
+carpeta [`linux/`](linux/). Hace lo mismo que la de Mac:
+
+- Ícono en la bandeja del sistema y una ventana pequeña con dos botones grandes.
+- **Limpiar teclado** (el mouse sigue funcionando y hay botón «Desbloquear») o
+  **Limpiar teclado y mouse**.
+- Cortina oscura en todos los monitores con cuenta regresiva.
+- Desbloqueo con **Control + U**, o automático a los 30 s, 1, 2, 5 o 10 min.
+- Bloquea también volumen, brillo, teclas multimedia y el botón de encendido
+  (opcional), y hasta el cambio de consola con Ctrl + Alt + F1…F6.
+- Sonidos opcionales y opción para abrir al iniciar sesión.
+
+### Instalar
+
+Baja `keyboard-cleaner_X.Y.Z_all.deb` de
+[Releases](https://github.com/danielcamposlozada/keyboard-cleaner/releases/latest)
+y ábrelo con doble clic (o `sudo apt install ./keyboard-cleaner_*.deb`).
+Aparece en el menú como **Keyboard Cleaner**.
+
+### Cómo funciona
+
+El bloqueo lo hace un pequeño ayudante (`kc-helper`) que corre como root a
+través de `pkexec` y «agarra» los teclados con `EVIOCGRAB`, de modo que ningún
+programa recibe sus teclas. La regla de polkit que instala el paquete permite
+usarlo sin contraseña al usuario sentado frente a la máquina. El ayudante suelta
+todo cuando detecta Control + U, cuando vence el tiempo (máximo 10 min, lo
+controla él mismo) o cuando la app se cierra por cualquier motivo.
+
+### Compilar el paquete
+
+```sh
+cd linux
+make deb        # genera dist/keyboard-cleaner_<versión>_all.deb
+make install    # lo instala (pide contraseña)
+```
 
 ## Línea de comandos
 

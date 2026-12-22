@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Keyboard Cleaner</vendor>
+  <vendor_url>https://github.com/danielcamposlozada/keyboard-cleaner</vendor_url>
+  <action id="io.github.danielcamposlozada.keyboardcleaner.lock">
+    <description>Bloquear el teclado para limpiarlo</description>
+    <description xml:lang="en">Lock the keyboard for cleaning</description>
+    <message>Keyboard Cleaner necesita bloquear el teclado</message>
+    <message xml:lang="en">Keyboard Cleaner needs to lock the keyboard</message>
+    <icon_name>keyboard-cleaner</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/keyboard-cleaner/kc-helper</annotate>
+  </action>
+</policyconfig>
