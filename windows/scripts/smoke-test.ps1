@@ -13,6 +13,8 @@ $log = Join-Path $Out 'registro.log'
 $env:KEYSPA_LOG = $log
 
 function Shot([string]$name) {
+    [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point 2, 2   # sin «hover» en la captura
+    Start-Sleep -Milliseconds 300
     $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
     $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
     $g = [System.Drawing.Graphics]::FromImage($bmp)
