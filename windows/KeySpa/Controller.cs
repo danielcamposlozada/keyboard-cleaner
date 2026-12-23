@@ -257,6 +257,7 @@ internal sealed class Controller : ApplicationContext
     public static void ExportScreenshots(string dir)
     {
         Directory.CreateDirectory(dir);
+        File.WriteAllLines(Path.Combine(dir, "fuentes.txt"), Fonts.Report);
         var st = new Settings();
         foreach (var (name, theme) in new[] { ("windows-ventana", Theme.Light), ("windows-ventana-oscuro", Theme.DarkTheme) })
         {

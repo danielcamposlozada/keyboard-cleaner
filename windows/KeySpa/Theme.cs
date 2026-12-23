@@ -54,6 +54,8 @@ internal static class Fonts
     static FontFamily? black, medium, mono, monoMedium;
     static readonly Dictionary<(string, float, FontStyle), Font> Cache = new();
 
+    public static readonly List<string> Report = new();
+
     public static void Load()
     {
         var asm = Assembly.GetExecutingAssembly();
@@ -67,13 +69,16 @@ internal static class Fonts
                 // La memoria queda reservada mientras viva la app (GDI+ la necesita).
                 IntPtr mem = Marshal.AllocCoTaskMem(data.Length);
                 Marshal.Copy(data, 0, mem, data.Length);
+                int before = Collection.Families.Length;
                 Collection.AddMemoryFont(mem, data.Length);
-                Native.AddFontMemResourceEx(mem, (uint)data.Length, IntPtr.Zero, out _);
+                Native.AddFontMemResourceEx(mem, (uint)data.Length, IntPtr.Zero, out uint n);
+                Report.Add($"{name}: {data.Length} bytes, familias {before} -> {Collection.Families.Length}, gdi {n}");
             }
-            catch { /* si falla, se usan las letras de Windows */ }
+            catch (Exception e) { Report.Add($"{name}: {e.Message}"); /* se usan las letras de Windows */ }
         }
         foreach (var f in Collection.Families)
         {
+            Report.Add($"familia: {f.Name} regular={f.IsStyleAvailable(FontStyle.Regular)} bold={f.IsStyleAvailable(FontStyle.Bold)}");
             switch (f.Name)
             {
                 case "Heebo Black": black = f; break;
