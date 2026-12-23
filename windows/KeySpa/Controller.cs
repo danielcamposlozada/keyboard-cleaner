@@ -7,9 +7,9 @@ namespace KeySpa;
 /// <summary>Opciones de la línea de comandos (las mismas que en Linux, más las de prueba).</summary>
 internal sealed record Options(
     bool Hidden, bool LockKeyboard, bool LockAll, bool Quit,
-    bool DemoWindow, bool DemoCurtain, int? Seconds, string? ExportDir)
+    bool DemoWindow, bool DemoCurtain, bool DemoMenu, int? Seconds, string? ExportDir)
 {
-    public bool Demo => DemoWindow || DemoCurtain;
+    public bool Demo => DemoWindow || DemoCurtain || DemoMenu;
 
     public static Options Parse(string[] args)
     {
@@ -23,7 +23,7 @@ internal sealed record Options(
         if (theme != null) Theme.Forced = theme;
         return new Options(
             args.Contains("--oculto"), args.Contains("--teclado"), args.Contains("--todo"), args.Contains("--salir"),
-            args.Contains("--demo-ventana"), args.Contains("--demo-cortina"), secs, Value("--exportar-capturas"));
+            args.Contains("--demo-ventana"), args.Contains("--demo-cortina"), args.Contains("--demo-menu"), secs, Value("--exportar-capturas"));
     }
 }
 
@@ -69,6 +69,7 @@ internal sealed class Controller : ApplicationContext
         tray.Visible = true;
 
         if (o.DemoCurtain) Lock(o.LockAll, o.Seconds);
+        else if (o.DemoMenu) ui.Post(_ => ShowDemoMenu(), null);
         else Handle(o);
     }
 
@@ -165,6 +166,20 @@ internal sealed class Controller : ApplicationContext
         m.Items.Add(new ToolStripSeparator());
         m.Items.Add(MenuRenderer.Item("Abrir ventana", s, (_, _) => ShowWindow()));
         m.Items.Add(MenuRenderer.Item("Salir", s, (_, _) => ExitApp()));
+    }
+
+    /// <summary>Abre el menú de la bandeja (y el submenú del temporizador) para sacar capturas.</summary>
+    void ShowDemoMenu()
+    {
+        if (tray?.ContextMenuStrip is not { } m) return;
+        FillTrayMenu();
+        var wa = Screen.PrimaryScreen!.WorkingArea;
+        m.Show(new Point(wa.Left + wa.Width / 3, wa.Top + wa.Height / 4));
+        if (m.Items.OfType<ToolStripMenuItem>().FirstOrDefault(i => i.HasDropDownItems) is { } timer)
+        {
+            timer.Select();
+            timer.ShowDropDown();
+        }
     }
 
     public ContextMenuStrip BuildTimerMenu()

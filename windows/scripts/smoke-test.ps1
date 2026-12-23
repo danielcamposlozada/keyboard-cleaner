@@ -56,6 +56,11 @@ foreach ($modo in @(@('--demo-cortina', '--segundos', '118'), @('--demo-cortina'
     Stop-Process -Id $p.Id -Force
 }
 
+$p = Run @('--demo-menu')
+Start-Sleep -Seconds 4
+Shot 'ci-menu'
+Stop-Process -Id $p.Id -Force
+
 # 3. bloqueo real con los ganchos de teclado y mouse
 $app = Run @('--oculto')
 Start-Sleep -Seconds 3
