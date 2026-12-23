@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 enum Settings {
     private static let defaults = UserDefaults.standard
@@ -23,6 +23,41 @@ enum Settings {
     static var playSounds: Bool {
         get { defaults.object(forKey: "playSounds") as? Bool ?? true }
         set { defaults.set(newValue, forKey: "playSounds") }
+    }
+
+    /// Apariencia: "auto" (follows macOS), "claro" (light) or "oscuro" (dark).
+    static let themes: [(key: String, title: String)] = [
+        ("auto", "Automático (como el sistema)"),
+        ("claro", "Claro"),
+        ("oscuro", "Oscuro"),
+    ]
+
+    static var theme: String {
+        get {
+            let v = defaults.string(forKey: "tema") ?? "auto"
+            return themes.contains { $0.key == v } ? v : "auto"
+        }
+        set { defaults.set(newValue, forKey: "tema") }
+    }
+
+    static func themeName(_ key: String) -> String {
+        key == "claro" ? "Claro" : (key == "oscuro" ? "Oscuro" : "Automático")
+    }
+
+    /// nil follows the system. KEYSPA_THEME (light/dark/claro/oscuro) wins, for screenshots.
+    @MainActor static var appearance: NSAppearance? {
+        let forced = (ProcessInfo.processInfo.environment["KEYSPA_THEME"] ?? "").lowercased()
+        let key: String
+        switch forced {
+        case "dark", "oscuro": key = "oscuro"
+        case "light", "claro": key = "claro"
+        default: key = theme
+        }
+        switch key {
+        case "claro": return NSAppearance(named: .aqua)
+        case "oscuro": return NSAppearance(named: .darkAqua)
+        default: return nil
+        }
     }
 
     /// Brings the settings over from the app's previous name ("Keyboard Cleaner").

@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Settings.migrateFromKeyboardCleaner()
+        applyTheme()
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.button?.toolTip = "KeySpa"
         let menu = NSMenu()
@@ -82,6 +83,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
 
+        let themeMenu = NSMenu()
+        for (index, theme) in Settings.themes.enumerated() {
+            let i = item(theme.title, #selector(setTheme(_:)))
+            i.tag = index
+            i.state = theme.key == Settings.theme ? .on : .off
+            themeMenu.addItem(i)
+        }
+        let themeItem = NSMenuItem(title: "Apariencia: \(Settings.themeName(Settings.theme))",
+                                   action: nil, keyEquivalent: "")
+        themeItem.submenu = themeMenu
+        menu.addItem(themeItem)
+
         menu.addItem(.separator())
 
         if !hasPermission {
@@ -123,6 +136,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func setTimer(_ sender: NSMenuItem) { Settings.autoUnlockSeconds = sender.tag }
     @objc private func toggleSystemKeys() { Settings.blockSystemKeys.toggle() }
     @objc private func toggleSounds() { Settings.playSounds.toggle() }
+
+    @objc private func setTheme(_ sender: NSMenuItem) {
+        guard Settings.themes.indices.contains(sender.tag) else { return }
+        Settings.theme = Settings.themes[sender.tag].key
+        applyTheme()
+    }
+
+    /// Applies the Apariencia setting right away: menu, alerts and About panel.
+    /// (The cleaning curtain is always black.)
+    private func applyTheme() {
+        let appearance = Settings.appearance
+        NSApp.appearance = appearance
+        statusItem?.menu?.appearance = appearance
+    }
 
     @objc private func toggleLogin() {
         do {

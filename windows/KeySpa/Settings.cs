@@ -19,6 +19,18 @@ internal sealed class Settings
     [JsonPropertyName("multimedia")] public bool Multimedia { get; set; } = true;
     [JsonPropertyName("sonidos")] public bool Sonidos { get; set; } = true;
     [JsonPropertyName("avisoBandeja")] public bool AvisoBandeja { get; set; }
+    /// <summary>Apariencia: "auto" (como Windows), "claro" u "oscuro".</summary>
+    [JsonPropertyName("tema")] public string Tema { get; set; } = "auto";
+
+    /// <summary>(clave, texto del menú, texto corto del botón)</summary>
+    public static readonly (string Key, string Text, string Short)[] Themes =
+    {
+        ("auto", "Automático (como el sistema)", "AUTO"),
+        ("claro", "Claro", "CLARO"),
+        ("oscuro", "Oscuro", "OSCURO"),
+    };
+
+    public static string ThemeName(string t) => t switch { "claro" => "Claro", "oscuro" => "Oscuro", _ => "Automático" };
 
     public static Settings Load()
     {
@@ -26,6 +38,7 @@ internal sealed class Settings
         try { s = JsonSerializer.Deserialize(File.ReadAllText(FilePath), SettingsJson.Default.Settings) ?? new(); }
         catch { s = new(); }
         if (!Choices.Contains(s.Segundos)) s.Segundos = 120;
+        if (s.Tema is not ("auto" or "claro" or "oscuro")) s.Tema = "auto";
         return s;
     }
 

@@ -14,7 +14,7 @@ internal sealed class MainForm : Form
 
     readonly Controller app;
     readonly List<(string Id, RectangleF Rect)> hits = new();
-    static readonly string[] FocusOrder = { "slabA", "slabB", "timer", "multimedia", "sonidos", "autostart", "close" };
+    static readonly string[] FocusOrder = { "slabA", "slabB", "timer", "multimedia", "sonidos", "autostart", "tema-auto", "tema-claro", "tema-oscuro", "close" };
     string? hover, pressed;
     int focus = -1;
     bool showFocus;
@@ -177,6 +177,7 @@ internal sealed class MainForm : Form
             ("multimedia", "Bloquear volumen, brillo y multimedia"),
             ("sonidos", "Sonidos"),
             ("autostart", "Abrir al iniciar sesión"),
+            ("tema", "Apariencia"),
         };
         var panel = R(24, py, W - 48, 6 + rowH * rows.Length);
         if (paint)
@@ -212,6 +213,33 @@ internal sealed class MainForm : Form
                     float ax = r.Right - 24 * s, ay = rmid * s;
                     g.FillPolygon(b, new[] { new PointF(ax - 6 * s, ay - 3.5f * s), new PointF(ax + 6 * s, ay - 3.5f * s), new PointF(ax, ay + 3.5f * s) });
                     Ring(id, r);
+                }
+            }
+            else if (id == "tema")
+            {
+                // Tres botones cuadrados pegados (AUTO / CLARO / OSCURO); el elegido en cobalto.
+                var f = Fonts.MonoBold(12 * s);
+                const float bw = 3;
+                var widths = Settings.Themes.Select(th => Draw.Width(g, th.Short, f, 0.4f * s) / s + 22).ToArray();
+                float x = W - 44 - (widths.Sum() + bw * (widths.Length + 1));
+                for (int k = 0; k < widths.Length; k++)
+                {
+                    var (key, _, shortText) = Settings.Themes[k];
+                    string hid = "tema-" + key;
+                    var r = R(x, rmid - 18.5f, widths[k] + 2 * bw, 37);
+                    hits.Add((hid, r));
+                    if (paint)
+                    {
+                        bool sel = st.Tema == key;
+                        bool hv = hover == hid && !sel;
+                        var inner = R(x + bw, rmid - 18.5f + bw, widths[k], 37 - 2 * bw);
+                        Draw.Fill(g, sel ? t.Cobalt : hv ? t.Ink : t.Bg, inner);
+                        Draw.Border(g, t.Ink, r, 3 * s);
+                        Color fg = sel ? t.OnCobalt : hv ? t.Bg : t.Ink;
+                        Draw.TextMid(g, shortText, f, fg, (x + bw + 11) * s, rmid * s, 0.4f * s);
+                        Ring(hid, r);
+                    }
+                    x += widths[k] + bw;
                 }
             }
             else
@@ -314,6 +342,9 @@ internal sealed class MainForm : Form
             case "multimedia": app.SetMultimedia(!app.Settings.Multimedia); break;
             case "sonidos": app.SetSounds(!app.Settings.Sonidos); break;
             case "autostart": app.SetAutostart(!Autostart.Enabled); break;
+            case "tema-auto": app.SetTheme("auto"); break;
+            case "tema-claro": app.SetTheme("claro"); break;
+            case "tema-oscuro": app.SetTheme("oscuro"); break;
         }
     }
 

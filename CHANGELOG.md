@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 - 2026-12-22
+
+### Added / Agregado
+- **Appearance setting** on Windows, Linux and macOS: automatic (follows the system), light or dark. It is in the window settings (Windows and Linux) and in the tray / menu bar menu, is saved with the other settings (`"tema": "auto" | "claro" | "oscuro"`) and applies instantly, without restarting. / **Ajuste «Apariencia»**: automático (como el sistema), claro u oscuro, en la ventana y en el menú de la bandeja o de la barra de menús. Se guarda y se aplica al instante.
+- On Linux, "automatic" now also follows changes to the system theme while KeySpa is open. / En Linux, «automático» sigue los cambios del tema del sistema sin reiniciar.
+
+### Changed / Cambiado
+- New screenshots of the window and the tray menu. / Capturas nuevas de la ventana y del menú.
+
 ## 1.3.0 - 2026-12-22
 
 ### Added / Agregado

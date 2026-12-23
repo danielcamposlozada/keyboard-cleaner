@@ -34,7 +34,7 @@ internal sealed record Options(
 internal sealed class Controller : ApplicationContext
 {
     public Settings Settings { get; } = Settings.Load();
-    public Theme Theme { get; private set; } = Theme.Current;
+    public Theme Theme { get; private set; }
     public bool TrayAvailable => tray != null;
 
     readonly SynchronizationContext ui;
@@ -52,6 +52,7 @@ internal sealed class Controller : ApplicationContext
     {
         ui = SynchronizationContext.Current!;
         demo = o.Demo;
+        Theme = Theme.For(Settings.Tema);
         ticker.Tick += (_, _) => Tick();
         SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
         SystemEvents.SessionSwitch += OnSessionSwitch;
@@ -115,6 +116,22 @@ internal sealed class Controller : ApplicationContext
     public void SetMultimedia(bool on) { Settings.Multimedia = on; Settings.Save(); Refresh(); }
     public void SetSounds(bool on) { Settings.Sonidos = on; Settings.Save(); Refresh(); }
     public void SetAutostart(bool on) { Autostart.Enabled = on; Refresh(); }
+    public void SetTheme(string t) { Settings.Tema = t; Settings.Save(); ApplyTheme(); Refresh(); }
+
+    /// <summary>Aplica el tema al instante: ventana y menús (la cortina es siempre negra).</summary>
+    void ApplyTheme()
+    {
+        var t = Theme.For(Settings.Tema);
+        if (t == Theme) return;
+        Theme = t;
+        if (tray?.ContextMenuStrip is { } m)
+        {
+            m.Renderer = new MenuRenderer(Theme, MenuScale);
+            m.Invalidate();
+        }
+        window?.Invalidate();
+        Log.Write($"tema {(Theme.Dark ? "oscuro" : "claro")}");
+    }
 
     void Refresh()
     {
@@ -125,11 +142,7 @@ internal sealed class Controller : ApplicationContext
     void OnPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
     {
         if (e.Category is not (UserPreferenceCategory.General or UserPreferenceCategory.Color)) return;
-        var t = Theme.Current;
-        if (t == Theme) return;
-        Theme = t;
-        if (tray?.ContextMenuStrip != null) tray.ContextMenuStrip.Renderer = new MenuRenderer(Theme, MenuScale);
-        window?.Invalidate();
+        ApplyTheme();
     }
 
     void OnSessionSwitch(object? sender, SessionSwitchEventArgs e)
@@ -163,6 +176,11 @@ internal sealed class Controller : ApplicationContext
         m.Items.Add(MenuRenderer.Item("Bloquear volumen, brillo y multimedia", s, (_, _) => SetMultimedia(!Settings.Multimedia), "check", Settings.Multimedia));
         m.Items.Add(MenuRenderer.Item("Sonidos", s, (_, _) => SetSounds(!Settings.Sonidos), "check", Settings.Sonidos));
         m.Items.Add(MenuRenderer.Item("Abrir al iniciar sesión", s, (_, _) => SetAutostart(!Autostart.Enabled), "check", Autostart.Enabled));
+        var look = MenuRenderer.Item($"Apariencia: {Settings.ThemeName(Settings.Tema)}", s);
+        foreach (var (key, text, _) in Settings.Themes)
+            look.DropDownItems.Add(MenuRenderer.Item(text, s, (_, _) => SetTheme(key), "radio", key == Settings.Tema));
+        MenuRenderer.Style((ToolStripDropDownMenu)look.DropDown, Theme, s);
+        m.Items.Add(look);
         m.Items.Add(new ToolStripSeparator());
         m.Items.Add(MenuRenderer.Item("Abrir ventana", s, (_, _) => ShowWindow()));
         m.Items.Add(MenuRenderer.Item("Salir", s, (_, _) => ExitApp()));
@@ -273,9 +291,9 @@ internal sealed class Controller : ApplicationContext
     {
         Directory.CreateDirectory(dir);
         File.WriteAllLines(Path.Combine(dir, "fuentes.txt"), Fonts.Report);
-        var st = new Settings();
         foreach (var (name, theme) in new[] { ("windows-ventana", Theme.Light), ("windows-ventana-oscuro", Theme.DarkTheme) })
         {
+            var st = new Settings { Tema = theme.Dark ? "oscuro" : "claro" };
             float h;
             using (var probe = new Bitmap(1, 1))
             using (var pg = Graphics.FromImage(probe))
