@@ -43,7 +43,12 @@ internal sealed class MenuRenderer : ToolStripRenderer
         dd.DropShadowEnabled = false;
     }
 
-    protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e) => e.Graphics.Clear(t.Panel);
+    // El borde de 3 px se pinta junto con el fondo: los elementos quedan por dentro (Padding).
+    protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
+    {
+        e.Graphics.Clear(t.Panel);
+        Draw.Border(e.Graphics, t.Ink, new RectangleF(0, 0, e.ToolStrip.Width, e.ToolStrip.Height), MathF.Round(3 * s));
+    }
 
     protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
         => Draw.Border(e.Graphics, t.Ink, new RectangleF(0, 0, e.ToolStrip.Width, e.ToolStrip.Height), MathF.Round(3 * s));
