@@ -33,3 +33,30 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$TAG" "build/KeySpa-$(cat VERSION).zip" --clobber
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build exe, zips and installer
+        shell: pwsh
+        run: |
+          if ("v$((Get-Content VERSION -Raw).Trim())" -ne $env:TAG) { throw "VERSION no coincide con $env:TAG" }
+          ./windows/scripts/build.ps1
+      - name: Upload to the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = Get-ChildItem dist -File | Where-Object { $_.Name -like 'KeySpa-*-windows-*.zip' -or $_.Name -like 'KeySpa-*-setup.exe' }
+          gh release upload $env:TAG $files.FullName --clobber

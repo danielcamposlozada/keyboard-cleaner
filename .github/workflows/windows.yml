@@ -1,0 +1,39 @@
+name: Windows
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build exe, zips and installer
+        shell: pwsh
+        run: ./windows/scripts/build.ps1
+      - name: Smoke test (screenshots, real lock, Ctrl + U, timer)
+        shell: pwsh
+        run: ./windows/scripts/smoke-test.ps1 -Exe dist/win-x64/KeySpa.exe -Out screenshots
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: keyspa-windows
+          path: |
+            dist/KeySpa-*-windows-*.zip
+            dist/KeySpa-*-setup.exe

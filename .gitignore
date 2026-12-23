@@ -33,3 +33,8 @@ __pycache__/
 *.pyc
 
 TRASPASO.md
+
+# Windows (.NET)
+windows/KeySpa/bin/
+windows/KeySpa/obj/
+/dist/
