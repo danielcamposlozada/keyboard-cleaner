@@ -43,12 +43,9 @@ internal sealed class MenuRenderer : ToolStripRenderer
         dd.DropShadowEnabled = false;
     }
 
-    // El borde de 3 px se pinta junto con el fondo: los elementos quedan por dentro (Padding).
+    // (Sin Graphics.Clear: este método también se llama para pintar el fondo de cada elemento.)
     protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
-    {
-        e.Graphics.Clear(t.Panel);
-        Draw.Border(e.Graphics, t.Ink, new RectangleF(0, 0, e.ToolStrip.Width, e.ToolStrip.Height), MathF.Round(3 * s));
-    }
+        => Draw.Fill(e.Graphics, t.Panel, e.AffectedBounds);
 
     protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
         => Draw.Border(e.Graphics, t.Ink, new RectangleF(0, 0, e.ToolStrip.Width, e.ToolStrip.Height), MathF.Round(3 * s));
@@ -58,7 +55,13 @@ internal sealed class MenuRenderer : ToolStripRenderer
     protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
     {
         if (e.Item.Selected && e.Item.Enabled)
-            Draw.Fill(e.Graphics, t.Cobalt, new RectangleF(0, 0, e.Item.Width, e.Item.Height));
+        {
+            // El resaltado no tapa el borde de tinta aunque el elemento llegue al canto.
+            float b = MathF.Round(3 * s);
+            float left = Math.Max(0, b - e.Item.Bounds.X);
+            float right = Math.Max(0, e.Item.Bounds.Right - ((e.ToolStrip?.Width ?? e.Item.Bounds.Right) - b));
+            Draw.Fill(e.Graphics, t.Cobalt, new RectangleF(left, 0, e.Item.Width - left - right, e.Item.Height));
+        }
     }
 
     protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
