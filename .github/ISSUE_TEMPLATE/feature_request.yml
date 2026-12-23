@@ -1,0 +1,7 @@
+name: Feature request
+description: Suggest an idea / Proponer una idea
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: {label: "What would you like to do? / ¿Qué te gustaría hacer?"}
+    validations: {required: true}

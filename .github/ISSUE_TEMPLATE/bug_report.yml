@@ -1,0 +1,12 @@
+name: Bug report
+description: Something does not work / Algo no funciona
+labels: [bug]
+body:
+  - type: textarea
+    attributes: {label: "What happened? / ¿Qué pasó?", description: "Steps and what you expected."}
+    validations: {required: true}
+  - type: input
+    attributes: {label: System / Sistema, placeholder: "Linux Mint 22 / macOS 15"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: KeySpa version / Versión}
