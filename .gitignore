@@ -31,3 +31,5 @@ Package.resolved
 # Python
 __pycache__/
 *.pyc
+
+TRASPASO.md
