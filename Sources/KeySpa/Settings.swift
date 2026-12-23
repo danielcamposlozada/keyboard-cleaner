@@ -45,7 +45,7 @@ enum Settings {
     }
 
     /// nil follows the system. KEYSPA_THEME (light/dark/claro/oscuro) wins, for screenshots.
-    @MainActor static var appearance: NSAppearance? {
+    static var appearance: NSAppearance? {
         let forced = (ProcessInfo.processInfo.environment["KEYSPA_THEME"] ?? "").lowercased()
         let key: String
         switch forced {
