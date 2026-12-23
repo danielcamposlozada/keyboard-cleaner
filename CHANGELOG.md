@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 - 2026-12-22
+
+### Added / Agregado
+- **Windows version** (Windows 10 and 11): tray app, window and black curtain with the same design, low-level keyboard and mouse hooks (no admin), Control + U and timer unlock, per-user installer and portable zip (x64 and arm64). / **Versión para Windows**: misma app, mismo diseño, instalador sin admin y zip portátil.
+- Windows build, smoke test and screenshots on GitHub Actions; the release attaches the Windows files automatically. / Windows se compila y prueba solo en cada cambio y cada versión.
+
+### Changed / Cambiado
+- New share image (`docs/og.png`) mentioning Windows. / Imagen para compartir nueva.
+
 ## 1.2.0 - 2026-12-22
 
 ### Changed / Cambiado
