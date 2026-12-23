@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>KeySpa</AssemblyName>
+    <RootNamespace>KeySpa</RootNamespace>
+    <ApplicationIcon>Assets\keyspa.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+
+    <!-- La versión sale del archivo VERSION de la raíz del repo (la misma de Linux y Mac). -->
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../VERSION').Trim())</Version>
+    <Product>KeySpa</Product>
+    <AssemblyTitle>KeySpa</AssemblyTitle>
+    <Description>Bloquea el teclado y el mouse mientras lo limpias.</Description>
+    <Company>Daniel Campos</Company>
+    <Copyright>Copyright (c) 2026 Daniel Campos. MIT.</Copyright>
+
+    <!-- Un solo .exe que no necesita instalar .NET. -->
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts\*.ttf" LogicalName="fonts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\keyspa.ico" LogicalName="keyspa.ico" />
+    <EmbeddedResource Include="Assets\keyspa-512.png" LogicalName="keyspa-512.png" />
+  </ItemGroup>
+
+</Project>
