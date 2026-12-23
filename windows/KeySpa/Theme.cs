@@ -79,13 +79,12 @@ internal static class Fonts
         foreach (var f in Collection.Families)
         {
             Report.Add($"familia: {f.Name} regular={f.IsStyleAvailable(FontStyle.Regular)} bold={f.IsStyleAvailable(FontStyle.Bold)}");
-            switch (f.Name)
-            {
-                case "Heebo Black": black = f; break;
-                case "Heebo Medium": medium = f; break;
-                case "IBM Plex Mono": mono = f; break;
-                case "IBM Plex Mono Medium": monoMedium = f; break;
-            }
+            // Windows puede agregar el estilo al nombre («Heebo Black Black»): se compara por el comienzo.
+            string n = f.Name;
+            if (n.StartsWith("Heebo Black")) black = f;
+            else if (n.StartsWith("Heebo Medium")) medium = f;
+            else if (n.StartsWith("IBM Plex Mono Medium")) monoMedium = f;
+            else if (n.StartsWith("IBM Plex Mono")) mono = f;
         }
     }
 
