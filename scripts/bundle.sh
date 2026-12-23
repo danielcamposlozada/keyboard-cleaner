@@ -1,33 +1,33 @@
 #!/bin/sh
-# Builds "Keyboard Cleaner.app" into ./build.
+# Builds "KeySpa.app" into ./build.
 # Signs with the first "Apple Development" identity if present (keeps the
 # Accessibility permission across rebuilds); falls back to ad-hoc signing.
 set -eu
 cd "$(dirname "$0")/.."
 
-APP="build/Keyboard Cleaner.app"
+APP="build/KeySpa.app"
 VERSION="${VERSION:-$(cat VERSION)}"
 
 # UNIVERSAL=1 builds for Apple Silicon + Intel.
 ARCH_ARGS=""
 [ "${UNIVERSAL:-0}" = 1 ] && ARCH_ARGS="--arch arm64 --arch x86_64"
-swift build -c release --product KeyboardCleaner $ARCH_ARGS
-BIN="$(swift build -c release --show-bin-path $ARCH_ARGS)/KeyboardCleaner"
+swift build -c release --product KeySpa $ARCH_ARGS
+BIN="$(swift build -c release --show-bin-path $ARCH_ARGS)/KeySpa"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/KeyboardCleaner"
+cp "$BIN" "$APP/Contents/MacOS/KeySpa"
 sed "s/__VERSION__/$VERSION/g" Resources/Info.plist > "$APP/Contents/Info.plist"
 
-# Icon
-if [ ! -f build/AppIcon.icns ] || [ scripts/make-icon.swift -nt build/AppIcon.icns ]; then
+# Icon: built from Resources/AppIcon-1024.png (rendered from linux/data/keyspa.svg)
+SRC_ICON=Resources/AppIcon-1024.png
+if [ ! -f build/AppIcon.icns ] || [ "$SRC_ICON" -nt build/AppIcon.icns ]; then
     ICONSET=build/AppIcon.iconset
     rm -rf "$ICONSET" && mkdir -p "$ICONSET"
-    swift scripts/make-icon.swift build/icon-1024.png
     for s in 16 32 128 256 512; do
-        sips -z $s $s build/icon-1024.png --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+        sips -z $s $s "$SRC_ICON" --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
         d=$((s * 2))
-        sips -z $d $d build/icon-1024.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+        sips -z $d $d "$SRC_ICON" --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
     done
     iconutil -c icns "$ICONSET" -o build/AppIcon.icns
 fi

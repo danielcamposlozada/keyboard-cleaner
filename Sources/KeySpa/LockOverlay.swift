@@ -1,7 +1,12 @@
 import AppKit
 
 /// Full-screen "cleaning mode" curtain shown on every display while locked.
+/// Styled after the noamdan.com design system: pure black, concrete text,
+/// heavy display type, monospaced labels and a cobalt accent.
 final class LockOverlay {
+    private static let concrete = NSColor(srgbRed: 0xdc / 255.0, green: 0xdc / 255.0, blue: 0xd7 / 255.0, alpha: 1)
+    private static let cobalt = NSColor(srgbRed: 0x1f / 255.0, green: 0x3f / 255.0, blue: 0xe0 / 255.0, alpha: 1)
+
     private var windows: [NSWindow] = []
     private var countdownLabels: [NSTextField] = []
     var onUnlockButton: (() -> Void)?
@@ -17,8 +22,8 @@ final class LockOverlay {
                 screen: screen
             )
             window.level = .screenSaver
-            window.backgroundColor = NSColor.black.withAlphaComponent(0.92)
-            window.isOpaque = false
+            window.backgroundColor = .black
+            window.isOpaque = true
             window.hasShadow = false
             window.isReleasedWhenClosed = false
             window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
@@ -43,32 +48,46 @@ final class LockOverlay {
 
     private func makeContent(pointerLocked: Bool, isMain: Bool) -> NSView {
         let root = NSView()
+        let concrete = LockOverlay.concrete
+        let cobalt = LockOverlay.cobalt
 
         let icon = NSImageView()
-        let config = NSImage.SymbolConfiguration(pointSize: 120, weight: .light)
-            .applying(.init(paletteColors: [.white, .systemTeal]))
+        let config = NSImage.SymbolConfiguration(pointSize: 96, weight: .heavy)
+            .applying(.init(paletteColors: [concrete, cobalt]))
         icon.image = NSImage(systemSymbolName: "keyboard.badge.ellipsis", accessibilityDescription: nil)?
             .withSymbolConfiguration(config)
             ?? NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil)?.withSymbolConfiguration(config)
 
-        let title = label(pointerLocked ? "Teclado y trackpad bloqueados" : "Teclado bloqueado",
-                          size: 40, weight: .semibold, color: .white)
-        let subtitle = label("Ya puedes limpiar tranquilo ✨", size: 22, weight: .regular,
-                             color: NSColor.white.withAlphaComponent(0.8))
+        let kicker = label("KEYSPA — MODO LIMPIEZA", size: 13, weight: .medium,
+                           color: concrete.withAlphaComponent(0.7))
+        kicker.font = .monospacedSystemFont(ofSize: 13, weight: .medium)
 
-        let chord = label("Control + U  para desbloquear", size: 26, weight: .medium, color: .systemTeal)
-        let countdown = label("", size: 18, weight: .regular, color: NSColor.white.withAlphaComponent(0.6))
-        countdown.font = .monospacedDigitSystemFont(ofSize: 18, weight: .regular)
+        let title = label(pointerLocked ? "Teclado y trackpad bloqueados." : "Teclado bloqueado.",
+                          size: 72, weight: .black, color: concrete)
+        let subtitle = label("Ya puedes limpiar tranquilo.", size: 24, weight: .medium,
+                             color: concrete.withAlphaComponent(0.85))
+
+        let chord = label("  CONTROL + U  ", size: 26, weight: .bold, color: .white)
+        chord.font = .monospacedSystemFont(ofSize: 26, weight: .bold)
+        chord.drawsBackground = true
+        chord.backgroundColor = cobalt
+        let chordHint = label("PARA DESBLOQUEAR", size: 13, weight: .medium, color: concrete.withAlphaComponent(0.7))
+        chordHint.font = .monospacedSystemFont(ofSize: 13, weight: .medium)
+
+        let countdown = label("", size: 22, weight: .bold, color: concrete)
+        countdown.font = .monospacedDigitSystemFont(ofSize: 22, weight: .bold)
         countdownLabels.append(countdown)
 
         let note = label("El botón de encendido / Touch ID no se bloquea.", size: 13, weight: .regular,
-                         color: NSColor.white.withAlphaComponent(0.4))
+                         color: concrete.withAlphaComponent(0.5))
+        note.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
 
-        var views: [NSView] = [icon, title, subtitle, spacer(18), chord, countdown]
+        var views: [NSView] = [icon, kicker, spacer(8), title, subtitle, spacer(24), chord, chordHint, spacer(8), countdown]
         if !pointerLocked {
             let button = NSButton(title: "Desbloquear", target: self, action: #selector(unlockClicked))
             button.bezelStyle = .rounded
             button.controlSize = .large
+            button.bezelColor = cobalt
             views += [spacer(8), button]
         }
         views += [spacer(30), note]

@@ -1,20 +1,21 @@
 [Desktop Entry]
 Type=Application
-Name=Keyboard Cleaner
+Name=KeySpa
 GenericName=Limpiador de teclado
 Comment=Bloquea el teclado y el mouse para limpiarlos
-Exec=keyboard-cleaner
-Icon=keyboard-cleaner
+Exec=keyspa
+Icon=keyspa
 Terminal=false
 Categories=Utility;
-Keywords=teclado;limpiar;bloquear;keyboard;clean;lock;
+Keywords=teclado;limpiar;bloquear;keyboard;cleaner;clean;lock;keyspa;
 StartupNotify=false
+StartupWMClass=keyspa
 Actions=teclado;todo;
 
 [Desktop Action teclado]
 Name=Limpiar teclado
-Exec=keyboard-cleaner --teclado
+Exec=keyspa --teclado
 
 [Desktop Action todo]
 Name=Limpiar teclado y mouse
-Exec=keyboard-cleaner --todo
+Exec=keyspa --todo

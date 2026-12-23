@@ -1,4 +1,4 @@
-# Keyboard Cleaner
+# KeySpa
 
 App de barra de menús para macOS (y ahora también para Linux) que bloquea el teclado (y, si quieres, el
 trackpad) para que puedas limpiarlo sin escribir nada por accidente.
@@ -25,13 +25,13 @@ herramienta de línea de comandos y le suma una app nativa.
 
 ## Descargar
 
-1. Baja `Keyboard-Cleaner-X.Y.Z.zip` de
+1. Baja `KeySpa-X.Y.Z.zip` de
    [Releases](https://github.com/danielcamposlozada/keyboard-cleaner/releases/latest),
-   descomprímelo y mueve **Keyboard Cleaner** a **Aplicaciones**.
+   descomprímelo y mueve **KeySpa** a **Aplicaciones**.
 2. La app no está notarizada por Apple, así que la primera vez macOS la bloquea.
    Intenta abrirla una vez, ve a **Ajustes del Sistema → Privacidad y seguridad**,
-   baja hasta el aviso sobre «Keyboard Cleaner» y pulsa **Abrir igualmente**.
-   (O en Terminal: `xattr -dr com.apple.quarantine "/Applications/Keyboard Cleaner.app"`.)
+   baja hasta el aviso sobre «KeySpa» y pulsa **Abrir igualmente**.
+   (O en Terminal: `xattr -dr com.apple.quarantine "/Applications/KeySpa.app"`.)
 3. Da el permiso de **Accesibilidad** cuando lo pida.
 
 Funciona en macOS 14 o superior, con Apple Silicon e Intel.
@@ -43,7 +43,7 @@ make install-app      # compila, firma e instala en /Applications
 ```
 
 La primera vez, macOS pide permiso: **Ajustes del Sistema → Privacidad y
-seguridad → Accesibilidad → Keyboard Cleaner**.
+seguridad → Accesibilidad → KeySpa**.
 
 `scripts/bundle.sh` firma con la primera identidad «Apple Development» que
 encuentra (así el permiso se mantiene entre compilaciones). Si no hay ninguna,
@@ -68,14 +68,14 @@ carpeta [`linux/`](linux/). Hace lo mismo que la de Mac:
 
 ### Instalar
 
-Baja `keyboard-cleaner_X.Y.Z_all.deb` de
+Baja `keyspa_X.Y.Z_all.deb` de
 [Releases](https://github.com/danielcamposlozada/keyboard-cleaner/releases/latest)
-y ábrelo con doble clic (o `sudo apt install ./keyboard-cleaner_*.deb`).
-Aparece en el menú como **Keyboard Cleaner**.
+y ábrelo con doble clic (o `sudo apt install ./keyspa_*.deb`).
+Aparece en el menú como **KeySpa**.
 
 ### Cómo funciona
 
-El bloqueo lo hace un pequeño ayudante (`kc-helper`) que corre como root a
+El bloqueo lo hace un pequeño ayudante (`keyspa-helper`) que corre como root a
 través de `pkexec` y «agarra» los teclados con `EVIOCGRAB`, de modo que ningún
 programa recibe sus teclas. La regla de polkit que instala el paquete permite
 usarlo sin contraseña al usuario sentado frente a la máquina. El ayudante suelta
@@ -86,7 +86,7 @@ controla él mismo) o cuando la app se cierra por cualquier motivo.
 
 ```sh
 cd linux
-make deb        # genera dist/keyboard-cleaner_<versión>_all.deb
+make deb        # genera dist/keyspa_<versión>_all.deb
 make install    # lo instala (pide contraseña)
 ```
 
@@ -107,9 +107,9 @@ keylock -d            # modo debug
 | --- | --- |
 | `Sources/KeylockCore` | `InputLocker`: event tap a nivel HID (compartido) |
 | `Sources/keylock` | CLI original (ArgumentParser) |
-| `Sources/KeyboardCleaner` | App de barra de menús (AppKit) |
+| `Sources/KeySpa` | App de barra de menús (AppKit) |
 | `scripts/bundle.sh` | Arma y firma el `.app` |
-| `scripts/make-icon.swift` | Genera el ícono |
+| `Resources/AppIcon-1024.png` | Ícono de la app (se genera desde `linux/data/keyspa.svg`) |
 
 ## Licencia
 
