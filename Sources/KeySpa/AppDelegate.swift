@@ -12,8 +12,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: Lifecycle
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Settings.migrateFromKeyboardCleaner()
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.toolTip = "Keyboard Cleaner"
+        statusItem.button?.toolTip = "KeySpa"
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
@@ -92,7 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(hint)
 
         menu.addItem(.separator())
-        menu.addItem(item("Acerca de Keyboard Cleaner", #selector(about)))
+        menu.addItem(item("Acerca de KeySpa", #selector(about)))
         menu.addItem(item("Salir", #selector(quit), key: "q"))
     }
 
@@ -108,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func refreshIcon() {
         let name = locker.isLocked ? "lock.fill" : "keyboard"
-        let image = NSImage(systemSymbolName: name, accessibilityDescription: "Keyboard Cleaner")
+        let image = NSImage(systemSymbolName: name, accessibilityDescription: "KeySpa")
         image?.isTemplate = true
         statusItem.button?.image = image
     }
@@ -204,9 +205,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func showPermissionAlert() {
         NSApp.activate(ignoringOtherApps: true)
         let a = NSAlert()
-        a.messageText = "Keyboard Cleaner necesita permiso de Accesibilidad"
+        a.messageText = "KeySpa necesita permiso de Accesibilidad"
         a.informativeText = "Sin este permiso no puede bloquear el teclado.\n\n"
-            + "Ajustes del Sistema → Privacidad y seguridad → Accesibilidad → activa “Keyboard Cleaner”."
+            + "Ajustes del Sistema → Privacidad y seguridad → Accesibilidad → activa “KeySpa”."
         a.addButton(withTitle: "Abrir Ajustes")
         a.addButton(withTitle: "Más tarde")
         if a.runModal() == .alertFirstButtonReturn { openPermission() }
