@@ -23,6 +23,8 @@ final class LockOverlay {
             )
             window.level = .screenSaver
             window.backgroundColor = .black
+            // The curtain is always black, whatever the Apariencia setting: keep its controls dark too.
+            window.appearance = NSAppearance(named: .darkAqua)
             window.isOpaque = true
             window.hasShadow = false
             window.isReleasedWhenClosed = false

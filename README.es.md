@@ -6,7 +6,7 @@
   <img src="docs/screenshots/cortina.png" width="900" alt="Pantalla negra de KeySpa: teclado bloqueado, atajo Control + U y cuenta regresiva">
 </div>
 
-**KeySpa** (antes *Keyboard Cleaner*) desactiva el teclado, y si quieres el mouse o trackpad, para que puedas limpiarlo sin escribir, hacer clic ni borrar nada por accidente. Vive en la bandeja (Windows y Linux) o en la barra de menús (macOS), tapa todas las pantallas con una cortina negra y se desbloquea con **Control + U** o solo, como máximo a los 10 minutos.
+**KeySpa** (antes *Keyboard Cleaner*) desactiva el teclado, y si quieres el mouse o trackpad, para que puedas limpiarlo sin escribir, hacer clic ni borrar nada por accidente. Vive en la bandeja (Windows y Linux) o en la barra de menús (macOS), tapa todas las pantallas con una cortina negra y se desbloquea con **Control + U** o solo, como máximo a los 10 minutos. Tiene modo claro, oscuro o automático (como el sistema).
 
 **Descargas:** [instalador para Windows](https://github.com/danielcamposlozada/keyspa/releases/latest) (`KeySpa-X.Y.Z-setup.exe`) · [Linux .deb](https://github.com/danielcamposlozada/keyspa/releases/latest) (`keyspa_X.Y.Z_all.deb`) · [macOS zip](https://github.com/danielcamposlozada/keyspa/releases/latest) (`KeySpa-X.Y.Z.zip`)
 
@@ -41,6 +41,8 @@ Probado en Linux Mint 22 (Cinnamon); el paquete es para distribuciones basadas e
 Funciona en macOS 14 o superior, Apple Silicon e Intel.
 
 ## Preguntas frecuentes
+
+**¿Tiene modo oscuro?** Sí. En **Apariencia** eliges **Automático (como el sistema)**, **Claro** u **Oscuro**. Está en los ajustes de la ventana (Windows y Linux) y en el menú de la bandeja o de la barra de menús (en los tres sistemas), y se aplica al instante, sin reiniciar. La cortina negra de limpieza es igual en todos los modos.
 
 **¿Me puedo quedar bloqueado?** No. Control + U desbloquea siempre y el temporizador lo hace solo a los 10 minutos como máximo.
 

@@ -25,6 +25,7 @@
 - Unlock with **Control + U**, or automatically after 30 s, 1, 2, 5 or 10 minutes. There is no "never": the timer is the safety net.
 - Optionally blocks volume, brightness and media keys too.
 - Optional sounds and open at login.
+- **Appearance**: automatic (follows the system), light or dark. Pick it in the window settings or the tray / menu bar menu (**Apariencia**); it changes instantly. The cleaning curtain is always black.
 
 ## Screenshots
 
@@ -34,9 +35,9 @@
 
 **Windows**
 
-| Main window (Windows) | Lock screen (Windows) |
-| :---: | :---: |
-| <img src="docs/screenshots/windows-ventana.png" width="260" alt="KeySpa main window on Windows with the same black slab buttons and settings panel"> | <img src="docs/screenshots/windows-cortina.png" width="520" alt="KeySpa lock screen on Windows: keyboard locked, Control + U and a countdown"> |
+| Main window (Windows) | Dark mode (Windows) | Lock screen (Windows) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/windows-ventana.png" width="240" alt="KeySpa main window on Windows with the same black slab buttons and settings panel, including the Appearance setting"> | <img src="docs/screenshots/windows-ventana-oscuro.png" width="240" alt="KeySpa main window on Windows in dark mode"> | <img src="docs/screenshots/windows-cortina.png" width="420" alt="KeySpa lock screen on Windows: keyboard locked, Control + U and a countdown"> |
 
 **Keyboard and mouse locked**
 
@@ -77,6 +78,9 @@ Requires macOS 14 or later, Apple Silicon or Intel. If you used *Keyboard Cleane
 - **macOS**: a HID-level event tap swallows the events, which is why it needs the Accessibility permission.
 
 ## FAQ
+
+### Does KeySpa have a dark mode?
+Yes. In **Apariencia** (Appearance) choose **Automático (como el sistema)** to follow your system's light or dark setting, or force **Claro** (light) or **Oscuro** (dark). It is in the window's settings panel (Windows and Linux) and in the tray or menu bar menu (all three systems), and it applies right away. The black cleaning curtain looks the same in every mode.
 
 ### Can I get locked out?
 No. Control + U unlocks at any time, and the timer unlocks by itself after 10 minutes at most.

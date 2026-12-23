@@ -56,6 +56,21 @@ foreach ($modo in @(@('--demo-cortina', '--segundos', '118'), @('--demo-cortina'
     Stop-Process -Id $p.Id -Force
 }
 
+# El ajuste «Apariencia» guardado (sin --tema) también cambia los colores.
+$cfg = Join-Path $env:APPDATA 'KeySpa'
+New-Item -ItemType Directory -Force $cfg | Out-Null
+Set-Content -Path (Join-Path $cfg 'ajustes.json') -Value '{ "tema": "oscuro" }' -Encoding utf8
+$p = Run @('--demo-ventana')
+Start-Sleep -Seconds 4
+if ($p.HasExited) { throw "La ventana de demostración se cerró sola (código $($p.ExitCode))" }
+Shot 'ci-ventana-ajuste-oscuro'
+Stop-Process -Id $p.Id -Force
+$p = Run @('--demo-menu')
+Start-Sleep -Seconds 4
+Shot 'ci-menu-oscuro'
+Stop-Process -Id $p.Id -Force
+Remove-Item (Join-Path $cfg 'ajustes.json') -Force
+
 $p = Run @('--demo-menu')
 Start-Sleep -Seconds 4
 Shot 'ci-menu'

@@ -48,7 +48,12 @@ SOUNDS = "/usr/share/sounds/freedesktop/stereo/"
 
 # No existe «nunca»: el temporizador es la red de seguridad.
 CHOICES = [30, 60, 120, 300, 600]
-DEFAULTS = {"segundos": 120, "multimedia": True, "sonidos": True}
+DEFAULTS = {"segundos": 120, "multimedia": True, "sonidos": True, "tema": "auto"}
+# Apariencia: automático (como el sistema), claro u oscuro.
+THEMES = [("auto", "Automático (como el sistema)", "AUTO"),
+          ("claro", "Claro", "CLARO"),
+          ("oscuro", "Oscuro", "OSCURO")]
+THEME_NAMES = {"auto": "Automático", "claro": "Claro", "oscuro": "Oscuro"}
 
 
 def label_for(s):
@@ -97,6 +102,8 @@ class Settings:
             pass
         if self.data["segundos"] not in CHOICES:
             self.data["segundos"] = 120
+        if self.data["tema"] not in THEME_NAMES:
+            self.data["tema"] = "auto"
 
     def __getitem__(self, k):
         return self.data[k]
@@ -210,6 +217,18 @@ CSS = """
 .ks-window combobox button:hover { background: @cobalt; border-color: @cobalt; }
 .ks-window combobox button:hover label, .ks-window combobox button:hover arrow { color: @on_cobalt; }
 
+/* apariencia: tres botones cuadrados pegados, el elegido en cobalto */
+.ks-window button.ks-seg {
+  background: @bg; background-image: none; color: @ink; border: 3px solid @ink; border-left-width: 0;
+  border-radius: 0; box-shadow: none; text-shadow: none; padding: 4px 10px; min-height: 24px;
+  outline-color: @cobalt; outline-width: 3px; outline-offset: 2px; }
+.ks-window button.ks-seg.first { border-left-width: 3px; }
+.ks-window button.ks-seg label { color: @ink; font-family: MONO_BOLD; font-weight: 700; font-size: 12px; }
+.ks-window button.ks-seg:hover { background: @ink; }
+.ks-window button.ks-seg:hover label { color: @bg; }
+.ks-window button.ks-seg.selected, .ks-window button.ks-seg.selected:hover { background: @cobalt; }
+.ks-window button.ks-seg.selected label { color: @on_cobalt; }
+
 /* menús (bandeja y desplegables) */
 menu, .menu, .context-menu, .ks-window combobox menu {
   background: @panel; background-image: none; color: @ink; border: 3px solid @ink;
@@ -272,10 +291,13 @@ def gsetting(schema, key):
     return s.get_value(key).unpack() if key in s.list_keys() else None
 
 
-def prefers_dark():
+def prefers_dark(tema="auto"):
+    """Oscuro o claro: KEYSPA_THEME (para capturas) > ajuste «Apariencia» > sistema."""
     forced = os.environ.get("KEYSPA_THEME", "").lower()
-    if forced in ("light", "dark"):
-        return forced == "dark"
+    if forced in ("light", "dark", "claro", "oscuro"):
+        return forced in ("dark", "oscuro")
+    if tema in ("claro", "oscuro"):
+        return tema == "oscuro"
     st = Gtk.Settings.get_default()
     if st is not None and (st.props.gtk_application_prefer_dark_theme
                            or "dark" in (st.props.gtk_theme_name or "").lower()):
@@ -427,19 +449,51 @@ class App(Gtk.Application):
         self.overlay = Overlay(self.unlock)
         self.updating_menu = False
         self.locked_once = False
+        self.css = None
+        self.dark = None
+        self.watched = []
 
     # ---- ciclo de vida -------------------------------------------------
     def do_startup(self):
         Gtk.Application.do_startup(self)
-        prov = Gtk.CssProvider()
-        prov.load_from_data(build_css(prefers_dark()))
+        self.css = Gtk.CssProvider()
         Gtk.StyleContext.add_provider_for_screen(
-            Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+            Gdk.Screen.get_default(), self.css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.apply_theme()
+        self.watch_system_theme()
         if os.path.isdir(os.path.join(HERE, "data")):      # ejecutando desde el código
             Gtk.IconTheme.get_default().append_search_path(os.path.join(HERE, "data"))
         Gtk.Window.set_default_icon_name(ICON)
         self.hold()                                          # sigue viva en la bandeja
         self.build_tray()
+
+    # ---- apariencia ----------------------------------------------------
+    def apply_theme(self):
+        """Carga los colores claros u oscuros; GTK repinta todo al instante."""
+        dark = prefers_dark(self.settings["tema"])
+        if dark != self.dark:
+            self.dark = dark
+            self.css.load_from_data(build_css(dark))
+
+    def watch_system_theme(self):
+        """En «Automático», sigue los cambios del tema del sistema sin reiniciar."""
+        st = Gtk.Settings.get_default()
+        if st is not None:
+            for prop in ("gtk-theme-name", "gtk-application-prefer-dark-theme"):
+                st.connect("notify::" + prop, lambda *_: self.apply_theme())
+        src = Gio.SettingsSchemaSource.get_default()
+        for schema in ("org.x.apps.portal", "org.gnome.desktop.interface"):
+            if src is None or src.lookup(schema, True) is None:
+                continue
+            s = Gio.Settings.new(schema)
+            if "color-scheme" in s.list_keys():
+                s.connect("changed::color-scheme", lambda *_: self.apply_theme())
+                self.watched.append(s)
+
+    def set_theme(self, tema):
+        self.settings["tema"] = tema
+        self.apply_theme()
+        self.sync_window()
 
     def do_command_line(self, cmdline):
         args = cmdline.get_arguments()[1:]
@@ -504,6 +558,16 @@ class App(Gtk.Application):
             c = add(Gtk.CheckMenuItem(label="Abrir al iniciar sesión"))
             c.set_active(Settings.autostart())
             c.connect("toggled", lambda it: self.set_autostart(it.get_active()))
+            sub = Gtk.Menu()
+            group = None
+            for key, text, _short in THEMES:
+                it = Gtk.RadioMenuItem.new_with_label_from_widget(group, text)
+                group = group or it
+                it.set_active(key == self.settings["tema"])
+                it.connect("toggled", self.on_theme_item, key)
+                sub.append(it)
+            a = add(Gtk.MenuItem(label=f"Apariencia: {THEME_NAMES[self.settings['tema']]}"))
+            a.set_submenu(sub)
             add(Gtk.SeparatorMenuItem())
             add(Gtk.MenuItem(label="Abrir ventana")).connect("activate", lambda *_: self.show_window())
             add(Gtk.MenuItem(label="Salir")).connect("activate", lambda *_: self.quit())
@@ -513,6 +577,10 @@ class App(Gtk.Application):
     def on_timer_item(self, item, secs):
         if item.get_active() and not self.updating_menu:
             self.set_seconds(secs)
+
+    def on_theme_item(self, item, tema):
+        if item.get_active() and not self.updating_menu:
+            self.set_theme(tema)
 
     def on_check_item(self, item, key):
         if not self.updating_menu:
@@ -627,11 +695,24 @@ class App(Gtk.Application):
         items = (("multimedia", "Bloquear volumen, brillo y multimedia"),
                  ("sonidos", "Sonidos"),
                  ("autostart", "Abrir al iniciar sesión"))
-        for i, (key, text) in enumerate(items):
+        for key, text in items:
             sw = Gtk.Switch()
             sw.connect("notify::active", self.on_switch, key)
-            row(text, sw, last=i == len(items) - 1)
+            row(text, sw)
             self.w_switches[key] = sw
+
+        seg = Gtk.Box()
+        self.w_theme = {}
+        for i, (key, text, short) in enumerate(THEMES):
+            b = Gtk.Button(label=short)
+            b.get_style_context().add_class("ks-seg")
+            if i == 0:
+                b.get_style_context().add_class("first")
+            b.set_tooltip_text(text)
+            b.connect("clicked", lambda _b, k=key: self.set_theme(k))
+            seg.pack_start(b, False, False, 0)
+            self.w_theme[key] = b
+        row("Apariencia", seg, last=True)
 
         foot = ("Al cerrar esta ventana KeySpa queda en la bandeja, junto al reloj.\n"
                 if self.tray is not None else "")
@@ -658,6 +739,12 @@ class App(Gtk.Application):
         self.w_switches["multimedia"].set_active(self.settings["multimedia"])
         self.w_switches["sonidos"].set_active(self.settings["sonidos"])
         self.w_switches["autostart"].set_active(Settings.autostart())
+        for key, b in self.w_theme.items():
+            ctx = b.get_style_context()
+            if key == self.settings["tema"]:
+                ctx.add_class("selected")
+            else:
+                ctx.remove_class("selected")
         self.updating_menu = False
 
     def on_close(self, *_):

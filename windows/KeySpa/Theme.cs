@@ -22,15 +22,18 @@ internal sealed record Theme(Color Bg, Color Panel, Color Ink, Color Mute, Color
     public static readonly Color Concrete = Hex("#dcdcd7");
     public static readonly Color CobaltLight = Hex("#1f3fe0");
 
-    public static string? Forced;   // "claro" / "oscuro" desde la línea de comandos
+    public static string? Forced;   // "claro" / "oscuro" desde la línea de comandos (--tema)
 
-    public static Theme Current => PrefersDark() ? DarkTheme : Light;
+    /// <summary>--tema / KEYSPA_THEME (para capturas) &gt; ajuste «Apariencia» &gt; Windows.</summary>
+    public static Theme For(string tema) => PrefersDark(tema) ? DarkTheme : Light;
 
-    public static bool PrefersDark()
+    public static bool PrefersDark(string tema = "auto")
     {
         var forced = (Forced ?? Environment.GetEnvironmentVariable("KEYSPA_THEME") ?? "").ToLowerInvariant();
         if (forced is "dark" or "oscuro") return true;
         if (forced is "light" or "claro") return false;
+        if (tema == "oscuro") return true;
+        if (tema == "claro") return false;
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
