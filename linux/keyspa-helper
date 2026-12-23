@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Keyboard Cleaner helper (runs as root through pkexec).
+"""KeySpa helper (runs as root through pkexec).
 
 Grabs input devices with EVIOCGRAB so their events reach nobody else (not X,
 not the desktop, not VT switching). Releases them on Control + U, when the
@@ -7,7 +7,7 @@ timeout expires, when the app sends "desbloquear" on stdin, or when stdin
 closes (the app quit or crashed). The timeout is enforced here, so input can
 never stay locked longer than it says.
 
-Usage: kc-helper bloquear --segundos N [--puntero] [--sin-multimedia]
+Usage: keyspa-helper bloquear --segundos N [--puntero] [--sin-multimedia]
 Prints: "bloqueado <n>" once locked, then "desbloqueado <motivo>".
 """
 import fcntl
@@ -75,7 +75,7 @@ def keys_down(fd):
 def main():
     args = sys.argv[1:]
     if not args or args[0] != "bloquear":
-        say("uso: kc-helper bloquear --segundos N [--puntero] [--sin-multimedia]")
+        say("uso: keyspa-helper bloquear --segundos N [--puntero] [--sin-multimedia]")
         return 2
     secs = 120
     if "--segundos" in args:

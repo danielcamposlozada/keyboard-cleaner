@@ -6,11 +6,11 @@ import PackageDescription
 let v5: [SwiftSetting] = [.swiftLanguageMode(.v5)]
 
 let package = Package(
-    name: "keyboard-cleaner",
+    name: "keyspa",
     platforms: [.macOS(.v14)],
     products: [
         .executable(name: "keylock", targets: ["keylock"]),
-        .executable(name: "KeyboardCleaner", targets: ["KeyboardCleaner"]),
+        .executable(name: "KeySpa", targets: ["KeySpa"]),
     ],
     dependencies: [
         .package(
@@ -29,7 +29,7 @@ let package = Package(
             swiftSettings: v5
         ),
         .executableTarget(
-            name: "KeyboardCleaner",
+            name: "KeySpa",
             dependencies: ["KeylockCore"],
             swiftSettings: v5
         ),

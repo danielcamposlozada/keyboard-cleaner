@@ -1,5 +1,5 @@
 PROG = keylock
-APP  = Keyboard Cleaner.app
+APP  = KeySpa.app
 
 INSTALL ?= install
 RM      ?= rm -f
@@ -14,7 +14,7 @@ RELDIR = ${OBJDIR}/release
 
 all: app
 
-# Menu bar app -> build/Keyboard Cleaner.app
+# Menu bar app -> build/KeySpa.app
 app:
 	./scripts/bundle.sh
 
@@ -27,7 +27,7 @@ VERSION := $(shell cat VERSION)
 
 release:
 	UNIVERSAL=1 SIGN_IDENTITY=- ./scripts/bundle.sh
-	ditto -c -k --keepParent "build/${APP}" "build/Keyboard-Cleaner-${VERSION}.zip"
+	ditto -c -k --keepParent "build/${APP}" "build/KeySpa-${VERSION}.zip"
 
 # Command-line tool
 build:

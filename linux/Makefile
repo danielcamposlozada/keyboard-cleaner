@@ -7,7 +7,7 @@ install: deb
 	pkexec apt-get install -y --reinstall "$(CURDIR)/$$(ls dist/*.deb | tail -1)"
 
 run:
-	python3 keyboard_cleaner.py
+	python3 keyspa.py
 
 clean:
 	rm -rf ./build ./dist
